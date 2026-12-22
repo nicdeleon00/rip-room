@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rip Room</title>
+<meta name="description" content="A free-play Pokémon pack ripping game with real cards, real market values and provably fair pulls. Free credits only, no real money.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M8 4h24l-2 6 2 6-2 6 2 6-2 6 2 2H8l2-2-2-6 2-6-2-6 2-6-2-6z' fill='%23ff5a4e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0e13;--bg2:#24131a;--panel:#2e1920;--line:#4a2a34;--ink:#f6eee9;--mut:#bfa9b0;--hot:#ff5a4e;--cy:#4fe3d4;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--panel);font-weight:700}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font:15px JetBrains Mono,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;width:100%}
+h1,h2,h3{margin:0;line-height:1.05}
+a{color:var(--cy)}
+.mono{font-family:JetBrains Mono,monospace;font-size:13px;overflow-wrap:anywhere}
+.mut{color:var(--mut)}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(2vw,16px);background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{font-weight:900;font-size:26px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.logo svg{width:34px;height:34px}
+.cr{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bal{font:800 22px Archivo;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 16px}
+.bal b{color:var(--gold)}
+.free{background:var(--gold);color:#2a1700}
+.app{display:grid;grid-template-columns:280px minmax(0,1fr) 340px;gap:18px;padding:18px max(2vw,16px);max-width:1640px;margin:0 auto}
+@media(max-width:1180px){.app{grid-template-columns:250px minmax(0,1fr)}.fair{grid-column:1/-1}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.packs{display:flex;flex-direction:column;gap:10px}
+@media(max-width:760px){.packs{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.packs .pk{flex:0 0 220px;scroll-snap-align:start}}
+.pk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px 12px;height:auto;background:var(--panel);border:2px solid transparent}
+.pk[aria-pressed=true]{border-color:var(--hot);background:#3a1d26}
+.pk svg{width:44px;height:66px}
+.pk b{display:block;font-size:16px}
+.pk span{font-size:13px;color:var(--mut);display:block}
+.pk em{font-style:normal;color:var(--gold);font-weight:800;font-size:14px}
+.stage{position:relative;background:radial-gradient(ellipse at 50% 35%,#4a1f2b 0,#2a1219 55%,#1a0e13 100%);border:1px solid var(--line);border-radius:20px;min-height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;overflow:hidden}
+.stage h2{font-size:clamp(28px,3vw,40px);font-weight:900;text-align:center}
+.stage .sub{color:var(--mut);text-align:center;margin:6px 0 4px}
+#packview{display:flex;flex-direction:column;align-items:center;gap:8px}
+#bigpack{width:min(230px,52vw);height:auto;cursor:pointer;transition:transform .25s;filter:drop-shadow(0 18px 22px #0009)}
+#bigpack:hover{transform:translateY(-6px) rotate(-1.5deg)}
+#bigpack .strip{transition:transform .55s cubic-bezier(.3,.7,.3,1.2),opacity .55s;transform-origin:20% 10%}
+.tearing #bigpack{animation:shake .45s}
+.tearing #bigpack .strip{transform:translate(-60px,-120px) rotate(-38deg);opacity:0}
+@keyframes shake{0%,100%{transform:none}20%{transform:rotate(-3deg) translateX(-6px)}40%{transform:rotate(3deg) translateX(6px)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}}
+.rips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.rip{background:var(--hot);color:#fff;font-size:18px;font-weight:900;padding:0 22px;min-height:52px;box-shadow:0 6px 0 #a3241c}
+.rip:active{transform:translateY(3px);box-shadow:0 3px 0 #a3241c}
+.rip small{display:block;font-size:12px;font-weight:600;opacity:.9;line-height:1}
+.commit{margin-top:14px;text-align:center;font-size:13px;color:var(--mut)}
+.commit .mono{color:var(--cy)}
+.keys{font-size:13px;color:var(--mut);margin-top:4px}
+#reveal{width:100%;display:flex;flex-direction:column;align-items:center;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:100%;max-width:960px}
+.single{width:min(300px,72vw)}
+.slot{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.flip{perspective:900px;aspect-ratio:400/620}
+.flip .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+.flip.up .in{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .front{transform:rotateY(180deg)}
+.flip.rise{animation:rise .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:translateY(120px) scale(.8);opacity:0}}
+.back{height:100%;border-radius:12px;background:repeating-linear-gradient(45deg,#3b1a24 0 10px,#43202b 10px 20px);border:6px solid #f2e6dc;display:grid;place-items:center;box-shadow:0 10px 20px #0008}
+.back svg{width:46%}
+.card{position:relative;height:100%;display:flex;flex-direction:column;gap:6px}
+.card .pic{position:relative;aspect-ratio:400/557;border-radius:4.5%/3.3%;overflow:hidden;background:linear-gradient(160deg,#3a2129,#1e1015);box-shadow:0 10px 22px #0009}
+.card .pic img{display:block;width:100%;height:100%;object-fit:cover}
+.card .pic .alt{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:12px;font-weight:800;color:var(--ink)}
+.card .pic.noimg img{display:none}.card .pic.noimg .alt{display:grid}
+.card .info{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;line-height:1.2;padding:0 2px}
+.card .info b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .info span{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .val{font:900 15px Archivo;white-space:nowrap;color:var(--tc)}
+.t3 .pic::after,.t4 .pic::after,.t5 .pic::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 38%,#fff5 46%,#7ff6ff33 50%,#ff9ff633 54%,transparent 62%);animation:sheen 3.2s linear infinite;pointer-events:none}
+.t3 .pic{box-shadow:0 0 0 2px var(--gold),0 10px 22px #0009}
+.t4 .pic{box-shadow:0 0 0 3px #ff9f3f,0 0 30px #ff9f3f99,0 10px 22px #0009}
+.t5 .pic{box-shadow:0 0 0 3px #fff,0 0 46px #ff5ad1cc,0 10px 22px #0009}
+@keyframes sheen{from{transform:translateX(-35%)}to{transform:translateX(35%)}}
+.slot>button{min-height:38px;font-size:14px;padding:0 10px}
+.slot .sold{opacity:.4}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.acts .go{background:var(--hot);color:#fff}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:50;display:grid;place-items:center}
+#flash.on{animation:fl 1.6s ease-out}
+#flash b{font:900 clamp(48px,9vw,120px)/1 Archivo;color:#fff;text-shadow:0 4px 30px #000a;opacity:0}
+#flash.on b{animation:pop 1.6s ease-out}
+@keyframes fl{0%{opacity:0}8%{opacity:1}60%{opacity:.75}100%{opacity:0}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
+.bump{animation:shake .5s}
+.odds{display:flex;flex-direction:column;gap:2px;margin-top:12px}
+.odds .row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.odds .bar{height:10px;border-radius:6px;background:var(--bg)}
+.odds .bar i{display:block;height:100%;border-radius:6px}
+.odds .row>span:last-child{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.odds .row small{display:block;color:var(--mut);font-size:13px}
+.ev{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}
+.ev b{color:var(--ink);font-size:20px;display:block}
+.fair h3,.side h3{font-size:20px;font-weight:800;margin-bottom:8px}
+.fair label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.fair .rowi{display:flex;gap:8px}
+.fair .rowi button{flex:none}
+.kv{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:4px}
+.ok{color:#6ff0a4;font-weight:800}.bad{color:var(--hot);font-weight:800}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:32px}
+.band{padding:8px max(2vw,16px) 24px;max-width:1640px;margin:0 auto}
+.bh{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.bh h2{font-size:clamp(28px,3vw,40px);font-weight:900}
+.bh .sp{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bh select{width:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stats div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--mut)}
+.stats b{display:block;font-size:24px;color:var(--ink);font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats .pos{color:#6ff0a4}.stats .neg{color:var(--hot)}
+#binder{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-width:none}
+#tophits{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));max-width:none;margin-top:10px}
+.cnt{position:absolute;top:6px;right:6px;background:#1b1214;color:#fff;border-radius:999px;padding:0 8px;font-weight:900;font-size:13px;z-index:2}
+.empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:16px}
+.hist{display:flex;flex-direction:column;gap:8px;max-height:440px;overflow:auto}
+.hist .h{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.hist .h button{min-height:34px;font-size:13px;grid-row:span 2;align-self:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+#toast.on{opacity:1}
+footer{font-size:13px;color:var(--mut);padding:0 max(2vw,16px) 30px;max-width:1640px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4h24l-2 6 2 6-2 6 2 6-2 6 2 2H8l2-2-2-6 2-6-2-6 2-6-2-6z" fill="#ff5a4e"/><path d="M14 16l6 4-6 4M22 26h6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Rip Room</div>
+  <span class="mut">Free play only, no real money</span>
+  <div class="cr">
+    <button id="mute" aria-pressed="false">Sound on</button>
+    <div class="bal"><b id="bal">500.00</b> credits</div>
+    <button class="free" id="topup">+500 free credits</button>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="side box">
+    <h3>Packs</h3>
+    <div class="packs" id="packs"></div>
+    <p class="mut" style="font-size:13px;margin:12px 0 0">Credits are free and unlimited. Card values are TCGplayer market prices from <span id="asof"></span>.</p>
+  </aside>
+
+  <section>
+    <div class="stage" id="stage">
+      <div id="packview">
+        <h2 id="pname">Pack</h2>
+        <div class="sub" id="psub"></div>
+        <div id="packwrap"></div>
+        <div class="rips">
+          <button class="rip" id="r1">Rip 1<small id="c1"></small></button>
+          <button class="rip" id="r5">Rip 5<small id="c5"></small></button>
+          <button class="rip" id="r10">Rip 10<small id="c10"></small></button>
+        </div>
+        <div class="keys">Keys: Space rips 1, 5 rips 5, 0 rips 10</div>
+        <div class="commit">Next rip is locked to server seed hash <span class="mono" id="nexthash">…</span></div>
+      </div>
+      <div id="reveal" hidden></div>
+    </div>
+    <div class="box" style="margin-top:18px">
+      <h3 style="font-size:20px;font-weight:800">Odds for <span id="oname"></span></h3>
+      <div class="ev" id="ev"></div>
+      <div class="odds" id="odds"></div>
+      <h3 style="font-size:16px;font-weight:800;margin-top:16px">Top hits in this pack</h3>
+      <div class="grid" id="tophits"></div>
+    </div>
+  </section>
+
+  <aside class="fair box">
+    <h3>Provably fair</h3>
+    <p class="mut" style="font-size:14px;margin:0">Before every rip the game locks in a secret server seed and shows you its SHA-256 hash. Your client seed and a counting nonce pick each card, then the server seed is revealed so you can check the pull yourself.</p>
+    <label for="cseed">Your client seed</label>
+    <div class="rowi"><input id="cseed" autocomplete="off" spellcheck="false"><button id="newcs">New</button></div>
+    <label>Next nonce</label>
+    <div class="kv mono" id="nonce">0</div>
+    <label>Server seed hash for the next rip</label>
+    <div class="kv mono" id="nexthash2">…</div>
+    <label>Last rip, revealed</label>
+    <div class="kv mono" id="last">No rips yet.</div>
+    <details id="vdet">
+      <summary>Verify a pull</summary>
+      <label for="vpack">Pack</label><select id="vpack"></select>
+      <label for="vseed">Server seed (revealed)</label><input id="vseed" autocomplete="off" spellcheck="false">
+      <label for="vcs">Client seed</label><input id="vcs" autocomplete="off" spellcheck="false">
+      <label for="vnonce">Nonce</label><input id="vnonce" inputmode="numeric" autocomplete="off">
+      <div style="margin-top:10px"><button id="verify" style="background:var(--cy);color:#06201d">Check this pull</button></div>
+      <div class="kv mono" id="vout" style="margin-top:10px">Fill in a seed and nonce, or press Verify on a rip in your history.</div>
+    </details>
+    <details>
+      <summary>How a card is picked</summary>
+      <p class="mut" style="font-size:14px">For each card: <span class="mono">h = HMAC_SHA256(key = server seed, message = "client seed:nonce")</span>. The first 4 bytes of h divided by 2³² pick the rarity from the odds table, and the next 4 bytes pick the card inside that rarity. Card lists are fixed and sorted by TCGplayer product id. A rip of 10 uses nonces n to n+9 with one server seed. Everything runs in your browser, so this shows the pulls follow the posted odds and weren't changed after you set your seed.</p>
+    </details>
+  </aside>
+</main>
+
+<section class="band">
+  <div class="stats" id="stats"></div>
+  <div class="bh">
+    <h2>Binder</h2>
+    <span class="mut" id="bsum"></span>
+    <div class="sp">
+      <select id="bfilter" aria-label="Filter binder by pack"></select>
+      <button id="sellbulk">Sell everything under 1 credit</button>
+    </div>
+  </div>
+  <div class="grid" id="binder"></div>
+</section>
+
+<section class="band">
+  <div class="bh"><h2>Rip history</h2><span class="mut">Last 40 rips with their revealed seeds</span><div class="sp"><button id="reset">Reset game</button></div></div>
+  <div class="hist" id="hist"></div>
+</section>
+
+<footer>Free-play fan game: no real money, no purchases, no cash out, and credits have no value. Card names, prices and images come from TCGplayer through the free <a href="https://openapi.tcgtracking.com/">Open TCG API</a> by TCGTracking. Pokémon and card images are © their respective owners. Not affiliated with Nintendo, The Pokémon Company or TCGplayer. Your game saves in this browser only.</footer>
+
+<div id="flash"><b></b></div>
+<div id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
